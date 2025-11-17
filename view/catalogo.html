@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Produtos</title>
+  <link rel="stylesheet" href="css/boot.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/interacao.css">
+  <link rel="stylesheet" href="css/catalogo.css">
+</head>
+
+
+
+<body>
+  <header class="header">
+    <nav class="navBar">
+      <img class="logo" src="../assets/Imperial-Logo.png" alt="Logo">
+      <div class="iconListing">
+        <a href="ajuda.html"><img src="../assets/ajuda.png" alt="ajuda" class="header-img"></a>
+        <a href="notificacoes.html"><img src="../assets/notificação.png" alt="notificacao" class="header-img"></a>
+        <a href="usuario.html"><img src="../assets/user.png" alt="user" class="header-img"></a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="main">
+    <div class="sidebar">
+      <a href="cadastros.html" class="cadastros"><div class="side-content"><img src="../assets/cadastro.png" alt="cadastro"> Cadastros</div></a>
+      <a href="dashboard.html"><div class="side-content"><img src="../assets/Dashboard.png" alt="dashboard"> Dashboard</div></a>
+      <a href="catalogo.html"><div class="side-content"><img src="../assets/catalogo.png" alt="catalogo"> Catálogo</div></a>
+      <a href="financeiro.html"><div class="side-content"><img src="../assets/financeiro.png" alt="financeiro"> Financeiro</div></a>
+      <a href="configuracao.html" class="config"><div class="side-content-config"><img src="../assets/configuração.png" alt="config"> Configuração</div></a>
+    </div>
+
+    <div class="content-area">
+      <div class="content-container">
+        <h1 class="page-title">Catálogo de Produtos</h1>
+
+        <div class="filters-container">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Buscar produtos..." class="form-control">
+            <button id="searchBtn" class="btn btn-primary">Buscar</button>
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn btn-primary" onclick="window.location.href='cadastros.html'">Novo Produto</button>
+          </div>
+        </div>
+        <div id="productsGrid" class="products-grid"></div>
+
+        <footer class="footer">
+          <p>&copy; 2025 Imperial Supermercado. Todos os direitos reservados.</p>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:3000/api/produtos";
+    const grid = document.getElementById("productsGrid");
+
+    async function carregarProdutos() {
+      try {
+        const res = await fetch(API_URL);
+        const produtos = await res.json();
+
+        grid.innerHTML = "";
+
+        if (produtos.length === 0) {
+          grid.innerHTML = "<p>Nenhum produto encontrado.</p>";
+          return;
+        }
+
+        produtos.forEach(prod => {
+          const imagem = prod.imagem ? `http://localhost:3000/uploads/${prod.imagem}` : "assets/banner.png";
+          const card = document.createElement("div");
+          card.classList.add("product-card");
+
+          card.innerHTML = `
+            <div class="product-image">
+              <img src="${imagem}" alt="${prod.nome}">
+            </div>
+            <div class="product-details">
+              <h3 class="product-title">${prod.nome}</h3>
+              <p class="product-category">Categoria: ${prod.categoria || "N/A"}</p>
+              <p class="product-price">R$ ${Number(prod.preco_venda).toFixed(2)}</p>
+              <p class="product-stock">Estoque: ${prod.estoque_atual ?? 0} unidades</p>
+              <div class="product-actions">
+                <button class="btn btn-sm btn-primary" onclick="window.location.href='cadastros.html?id=${prod.id}'">Editar</button>
+                <button class="btn btn-sm btn-secondary" onclick="viewProductDetails(${prod.id})">Detalhes</button>
+                <button class="btn btn-sm btn-danger" onclick="confirmDeleteProduct(${prod.id})">Excluir</button>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (error) {
+        console.error("Erro ao carregar produtos:", error);
+        grid.innerHTML = "<p>Erro ao carregar produtos.</p>";
+      }
+    }
+
+    function viewProductDetails(id) {
+      alert("Detalhes do produto ID " + id);
+    }
+
+    function confirmDeleteProduct(id) {
+      if (confirm("Tem certeza que deseja excluir o produto ID " + id + "?")) {
+        alert("Produto " + id + " excluído com sucesso!");
+      }
+    }
+
+
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      const termo = document.getElementById("searchInput").value.toLowerCase();
+      const cards = document.querySelectorAll(".product-card");
+      cards.forEach(card => {
+        const nome = card.querySelector(".product-title").textContent.toLowerCase();
+        card.style.display = nome.includes(termo) ? "block" : "none";
+      });
+    });
+    carregarProdutos();
+  </script>
+</body>
+</html>
